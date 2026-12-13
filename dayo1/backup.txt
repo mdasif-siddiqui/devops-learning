@@ -1,0 +1,14 @@
+DevOps and Cloud engineering
+    	DevOps definations
+	Core practices of the DevOps model
+Linux 
+    	Linux terminology
+	    	Kernel
+		distribution
+		boot loader
+		service
+		file system
+		x windows system
+		desktop environment
+		command line
+
