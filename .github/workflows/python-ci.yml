@@ -1,0 +1,43 @@
+name: Day 15 Python CI
+
+on:
+  push:
+    paths:
+      - "day14/nginx-flask-postgres/**"
+      - "day15/**"
+      - ".github/workflows/python-ci.yml"
+
+  pull_request:
+    paths:
+      - "day14/nginx-flask-postgres/**"
+      - "day15/**"
+      - ".github/workflows/python-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r day14/nginx-flask-postgres/requirements.txt
+          python -m pip install pytest
+
+      - name: Run automated tests
+        working-directory: day14/nginx-flask-postgres
+        run: |
+          python -m pytest ../../day15/test_app.py -v
