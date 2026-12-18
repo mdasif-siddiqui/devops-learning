@@ -1,16 +1,18 @@
-name: Day 15 Python CI
+name: Python CI and Docker Build
 
 on:
   push:
     paths:
       - "day14/nginx-flask-postgres/**"
       - "day15/**"
+      - "day16/**"
       - ".github/workflows/python-ci.yml"
 
   pull_request:
     paths:
       - "day14/nginx-flask-postgres/**"
       - "day15/**"
+      - "day16/**"
       - ".github/workflows/python-ci.yml"
 
   workflow_dispatch:
@@ -19,10 +21,14 @@ permissions:
   contents: read
 
 jobs:
+
   test:
+    name: Python Automated Tests
+
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -34,10 +40,42 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r day14/nginx-flask-postgres/requirements.txt
           python -m pip install pytest
+          python -m pip install -r day14/nginx-flask-postgres/requirements.txt
 
-      - name: Run automated tests
+      - name: Run application tests
         working-directory: day14/nginx-flask-postgres
         run: |
           python -m pytest ../../day15/test_app.py -v
+
+  build:
+    name: Build and Verify Docker Image
+
+    needs: test
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check Docker
+        run: |
+          docker version
+          docker info
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t day16-flask:${{ github.sha }} \
+            day14/nginx-flask-postgres
+
+      - name: Verify Docker image
+        run: |
+          docker image ls day16-flask
+
+      - name: Run smoke test
+        run: |
+          bash day16/smoke_test.sh \
+            day16-flask:${{ github.sha }}
