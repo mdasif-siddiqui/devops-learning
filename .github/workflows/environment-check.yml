@@ -1,0 +1,45 @@
+name: Day 18 Environment Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: Select environment
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    environment: ${{ inputs.target_environment }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate application configuration
+        env:
+          APP_ENV: ${{ vars.APP_ENV }}
+          DEBUG: ${{ vars.DEBUG }}
+          DB_HOST: ${{ vars.DB_HOST }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          EXPECTED_ENV: ${{ inputs.target_environment }}
+        run: |
+          test "$APP_ENV" = "$EXPECTED_ENV"
+          test -n "$DB_HOST"
+          test -n "$DEBUG"
+          python day18/environment-demo/app.py
